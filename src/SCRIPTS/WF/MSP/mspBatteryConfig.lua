@@ -4,8 +4,9 @@ local function getDefaults()
         defaults.batteryCapacity = { min = 0, max = 20000, mult = 25, unit = wf.units.mah }
     end
     defaults.batteryCellCount = { min = 0, max = 24 }
-    defaults.voltageMeterSource = { min = 0, max = 3, table = { [0] = "None", "ADC", "ESC" } }
-    defaults.currentMeterSource = { min = 0, max = 3, table = { [0] = "None", "ADC", "ESC" } }
+    local meterSource = { [0] = "None", "ADC", "ESC", "FBUS", "CRSF" }
+    defaults.voltageMeterSource = { min = 0, max = #meterSource, table = meterSource }
+    defaults.currentMeterSource = { min = 0, max = #meterSource, table = meterSource }
     defaults.vbatmincellvoltage = { min = 100, max = 500, scale = 100, unit =  wf.units.volt }
     defaults.vbatmaxcellvoltage = { min = 100, max = 500, scale = 100, unit =  wf.units.volt }
     defaults.vbatfullcellvoltage = { min = 100, max = 500, scale = 100, unit =  wf.units.volt }

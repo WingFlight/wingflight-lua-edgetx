@@ -1,16 +1,16 @@
 
 local function getDefaults()
-    local gyroFilterType = { [0] = "NONE", "1ST", "2ND" }
+    local gyroFilterType = { [0] = "NONE", "1ST", "2ND", "PT1", "PT2", "PT3", "ORDER1", "BUTTER", "BESSEL", "DAMPED" }
     local defaults = {}
     defaults.gyro_hardware_lpf = {}
     defaults.gyro_lpf1_type = { min = 0, max = #gyroFilterType, table = gyroFilterType }
-    defaults.gyro_lpf1_static_hz = { min = 0, max = 4000, unit = wf.units.herz }
+    defaults.gyro_lpf1_static_hz = { min = 0, max = 1000, unit = wf.units.herz }
     defaults.gyro_lpf2_type = { min = 0, max = #gyroFilterType, table = gyroFilterType }
-    defaults.gyro_lpf2_static_hz = { min = 0, max = 4000, unit = wf.units.herz }
-    defaults.gyro_soft_notch_hz_1 = { min = 0, max = 4000, unit = wf.units.herz }
-    defaults.gyro_soft_notch_cutoff_1 = { min = 0, max = 4000, unit = wf.units.herz }
-    defaults.gyro_soft_notch_hz_2 = { min = 0, max = 4000, unit = wf.units.herz }
-    defaults.gyro_soft_notch_cutoff_2 = { min = 0, max = 4000, unit = wf.units.herz }
+    defaults.gyro_lpf2_static_hz = { min = 0, max = 1000, unit = wf.units.herz }
+    defaults.gyro_soft_notch_hz_1 = { min = 0, max = 1000, unit = wf.units.herz }
+    defaults.gyro_soft_notch_cutoff_1 = { min = 0, max = 1000, unit = wf.units.herz }
+    defaults.gyro_soft_notch_hz_2 = { min = 0, max = 1000, unit = wf.units.herz }
+    defaults.gyro_soft_notch_cutoff_2 = { min = 0, max = 1000, unit = wf.units.herz }
     defaults.gyro_lpf1_dyn_min_hz = { min = 0, max = 1000, unit = wf.units.herz }
     defaults.gyro_lpf1_dyn_max_hz = { min = 0, max = 1000, unit = wf.units.herz }
     defaults.dyn_notch_count = { min = 0, max = 8 }

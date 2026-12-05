@@ -61,6 +61,13 @@ end
 
 -- The PWM rate comes after the two bus channel counts, so they are sent back as read.
 -- Without them (the reply was not read in full) only the airframe is written.
+-- A count of 0 means that bus output is not built into the firmware. The firmware
+-- rejects the whole write for 0, so 8 (a valid count it then ignores) goes instead.
+local function busOutChannels(count)
+    if not count or count == 0 then return 8 end
+    return count
+end
+
 local function setMixerConfig(data)
     local message = {
         command = 43, -- MSP_SET_MIXER_CONFIG
@@ -69,8 +76,8 @@ local function setMixerConfig(data)
     wf.mspHelper.writeU8(message.payload, data.model_type.value)
     wf.mspHelper.writeU8(message.payload, 0) -- reserved
     if data.servo_pwm_rate then
-        wf.mspHelper.writeU8(message.payload, data.sbus_out_channels)
-        wf.mspHelper.writeU8(message.payload, data.fbus_master_channels)
+        wf.mspHelper.writeU8(message.payload, busOutChannels(data.sbus_out_channels))
+        wf.mspHelper.writeU8(message.payload, busOutChannels(data.fbus_master_channels))
         wf.mspHelper.writeU16(message.payload, data.servo_pwm_rate)
     end
     wf.mspQueue:add(message)
@@ -88,7 +95,7 @@ local function getMixerInputs(callback, callbackParam)
             local inputs = {}
             for i = 0, MIXER_INPUT_COUNT - 1 do
                 inputs[i] = {
-                    rate = { value = wf.mspHelper.readS16(buf), min = -2500, max = 2500 },
+                    rate = { value = wf.mspHelper.readS16(buf), min = -10000, max = 10000 },
                     min = { value = wf.mspHelper.readS16(buf), min = -2500, max = 2500 },
                     max = { value = wf.mspHelper.readS16(buf), min = -2500, max = 2500 },
                 }

@@ -190,7 +190,7 @@ local function getEscParameters(callback, callbackParam, data)
             data.reserved_20_21 = wf.mspHelper.readU16(buf)
             data.reserved_22 = wf.mspHelper.readU8(buf)
             data.temperature_protection.value = wf.mspHelper.readU8(buf)
-            data.low_rpm_power_protection.value = wf.mspHelper.readU8(buf) - 1
+            data.low_rpm_power_protection.value = wf.mspHelper.readU8(buf)
             data.reserved_25_26 = wf.mspHelper.readU16(buf)
             data.brake_on_stop.value = wf.mspHelper.readU8(buf)
             data.led_control = wf.mspHelper.readU8(buf)

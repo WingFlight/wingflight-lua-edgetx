@@ -1,3 +1,9 @@
+# 0.0.45
+
+Fix the mixer config save being refused on boards built without F.Bus master (F411, G47X).
+Fix Bluejay low RPM power protection turning off on every save.
+Add FBUS and CRSF to the voltage and current meter sources and all 10 LPF types to Filters, and match the Filters, Rates and Mixer input ranges to the firmware's limits.
+
 # 0.0.44
 
 Version bump for release alignment; no EdgeTX Lua-relevant changes this cycle.

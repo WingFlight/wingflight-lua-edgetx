@@ -1,3 +1,7 @@
+# 0.0.46
+
+Version bump for release alignment; no EdgeTX Lua-relevant changes this cycle.
+
 # 0.0.45
 
 Fix the mixer config save being refused on boards built without F.Bus master (F411, G47X).

@@ -27,7 +27,7 @@ local function getApiVersion(callback, callbackParam)
                 callback(callbackParam, makeVersion(major, minor), major, minor)
             end
         end,
-        simulatorResponse = { 0, 22, 4 }
+        simulatorResponse = { 0, REQUIRED_API_MAJOR, REQUIRED_API_MINOR }
     }
     wf.mspQueue:add(message)
 end

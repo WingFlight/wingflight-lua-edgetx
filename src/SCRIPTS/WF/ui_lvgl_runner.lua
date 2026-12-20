@@ -71,6 +71,7 @@ wf.reloadPage = ui.loadPage
 wf.reloadMainMenu = ui.loadMainMenu
 wf.setWaitMessage = ui.setWaitMessage
 wf.clearWaitMessage = ui.clearWaitMessage
+wf.showMessage = ui.showMessage
 wf.settingsSaved = ui.saveSettingsToEeprom
 wf.onPageReady = ui.onPageReady
 wf.restartUi = function()

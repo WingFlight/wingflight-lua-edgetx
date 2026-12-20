@@ -63,6 +63,8 @@ local function createMessageBox(title, text)
     messageBox.show(title, text)
 end
 
+wf.showMessage = createMessageBox
+
 wf.settingsSaved = function(eepromWrite, reboot)
     -- check if this page requires writing to eeprom to save (most do)
     if eepromWrite then

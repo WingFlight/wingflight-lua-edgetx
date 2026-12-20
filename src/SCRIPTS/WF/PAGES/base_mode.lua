@@ -75,8 +75,12 @@ return {
     write = function(self)
         if supported and baseMode.rate_default.value then
             baseMode.flap_channel.value = flapChannelChoice.value == FLAP_CHANNEL_NONE and 255 or flapChannelChoice.value
-            wf.useApi("mspBaseModeConfig").write(baseMode)
-            wf.settingsSaved(true, false)
+            wf.useApi("mspBaseModeConfig").write(baseMode,
+                function() wf.settingsSaved(true, false) end, nil,
+                function()
+                    wf.settingsSaved(false, false)
+                    wf.showMessage("Save error", "Disarm to save.\nNothing was saved.")
+                end)
         end
     end,
     title       = "Base Mode",

@@ -98,6 +98,10 @@ local function rebootFc()
     ui.refresh()
 end
 
+ui.showMessage = function(title, text)
+    wf.executeScript("LVGL/messageBox").show(title, text)
+end
+
 ui.saveSettingsToEeprom = function(eepromWrite, reboot)
     if not eepromWrite then
         if ui.state == ui.status.pages then ui.refresh() end
@@ -117,9 +121,9 @@ ui.saveSettingsToEeprom = function(eepromWrite, reboot)
             if not ui.saveWarningShown then
                 ui.saveWarningShown = true
                 if wf.apiVersion >= 22.04 then
-                    wf.executeScript("LVGL/messageBox").show("Save warning", "Settings will be saved\nafter disarming.")
+                    ui.showMessage("Save warning", "Settings will be saved\nafter disarming.")
                 else
-                    wf.executeScript("LVGL/messageBox").show("Save error", "Make sure your heli\nis disarmed.")
+                    ui.showMessage("Save error", "Make sure your heli\nis disarmed.")
                 end
                 ui.refresh()
             end

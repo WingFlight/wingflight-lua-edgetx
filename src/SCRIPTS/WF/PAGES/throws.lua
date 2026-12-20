@@ -50,8 +50,12 @@ return {
     end,
     write = function(self)
         if supported and baseMode.roll_throw.value then
-            wf.useApi("mspBaseModeConfig").write(baseMode)
-            wf.settingsSaved(true, false)
+            wf.useApi("mspBaseModeConfig").write(baseMode,
+                function() wf.settingsSaved(true, false) end, nil,
+                function()
+                    wf.settingsSaved(false, false)
+                    wf.showMessage("Save error", "Disarm to save.\nNothing was saved.")
+                end)
         end
     end,
     title       = "Throws",

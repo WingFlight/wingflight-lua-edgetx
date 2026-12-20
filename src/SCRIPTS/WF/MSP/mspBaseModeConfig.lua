@@ -9,7 +9,8 @@
 -- flags and S8 flap position (read only).
 --
 -- Write: the same settings without the version byte and status, 16 bytes.
--- Values are clamped and applied immediately by the firmware.
+-- Values are clamped and applied immediately by the firmware. The firmware
+-- refuses the write while armed (errorCallback).
 
 local function getDefaults()
     local defaults = {}
@@ -18,9 +19,9 @@ local function getDefaults()
     defaults.flap_retracted = { min = -100, max = 100, value = -100, unit = wf.units.percentage }
     defaults.flap_threshold = { min = 1, max = 100, value = 10, unit = wf.units.percentage }
 
-    defaults.roll_throw = { min = 10, max = 100, value = 47, unit = wf.units.percentage }
-    defaults.pitch_throw = { min = 10, max = 100, value = 38, unit = wf.units.percentage }
-    defaults.yaw_throw = { min = 10, max = 100, value = 28, unit = wf.units.percentage }
+    defaults.roll_throw = { min = 10, max = 100, value = 41, unit = wf.units.percentage }
+    defaults.pitch_throw = { min = 10, max = 100, value = 33, unit = wf.units.percentage }
+    defaults.yaw_throw = { min = 10, max = 100, value = 30, unit = wf.units.percentage }
     defaults.roll_throw_expo = { min = 0, max = 100, value = 30, unit = wf.units.percentage }
     defaults.pitch_throw_expo = { min = 0, max = 100, value = 30, unit = wf.units.percentage }
     defaults.yaw_throw_expo = { min = 0, max = 100, value = 30, unit = wf.units.percentage }
@@ -81,7 +82,7 @@ local function getBaseModeConfig(callback, callbackParam, data, errorCallback)
             0,      -- flap_channel (auto)
             156,    -- flap_retracted (-100)
             10,     -- flap_threshold
-            47, 38, 28,   -- throw roll/pitch/yaw
+            41, 33, 30,   -- throw roll/pitch/yaw
             30, 30, 30,   -- throw_expo
             40, 40, 40,   -- gyro_authority
             0, 0, 0,      -- iterm_stick_limit
@@ -94,10 +95,16 @@ end
 
 -- Exactly 16 bytes: the same settings without the version, status or flap
 -- position.
-local function setBaseModeConfig(data)
+local function setBaseModeConfig(data, callback, callbackParam, errorCallback)
     local message = {
         command = 0x5F3F, -- MSP2_WING_SET_BASE_MODE_CONFIG
         payload = {},
+        processReply = function(self, buf)
+            if callback then callback(callbackParam) end
+        end,
+        errorHandler = function(self)
+            if errorCallback then errorCallback(callbackParam) end
+        end,
         simulatorResponse = {}
     }
     wf.mspHelper.writeU8(message.payload, data.rate_default.value)

@@ -9,10 +9,12 @@ end
 
 addPage("showStatus", "Status", "status", true)
 addPage("showRates", "Rates", "rates", true)
+addPage("showThrows", "Throws", "throws", true)
 addPage("showRateDynamics", "Rate Dynamics", "rate_dynamics", true)
 addPage("showPidGains", "PID Gains", "profile_pids", true)
 addPage("showPidController", "PID Controller", "profile_pidcon", true)
 addPage("showProfileVarious", "Profile - Various", "profile_various", true)
+addPage("showBaseMode", "Base Mode", "base_mode", true)
 addPage("showTuneAdvisor", "Tune Advisor", "tune_advisor", true)
 if wf.apiVersion >= 22.04 then
     addPage("showBattery", "Battery", "battery", true)

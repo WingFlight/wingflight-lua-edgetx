@@ -34,6 +34,7 @@ local FF_HOT = 1.15
 local FF_LOW = 0.85
 local FF_STEP_MAX = 0.2             -- change FF by at most 20% per step
 local GAIN_MAX = 1000
+local FF_GAIN_MAX = 200
 local RC_RATE_MAX = 200
 local RC_RATE_DPS = 5               -- the Rates page shows Rate as raw x 5 deg/s
 -- Throttle fact
@@ -71,10 +72,10 @@ local function advise(a, axis)
     local response
     if a.ffCount < FF_MIN_COUNT then
         response = string.format("Needs more flying (%d%%)", math.floor(100 * a.ffCount / FF_MIN_COUNT))
-        act(axis == 0 and "Fly rolls in rate mode, centre the stick after each"
-            or axis == 1 and "Fly pitch inputs in rate mode, centre the stick after each"
-            or "Fly rudder inputs in rate mode, centre the stick after each")
-        why("Data builds up while you fly in rate mode.")
+        act(axis == 0 and "Fly rolls in RATE mode, centre the stick after each"
+            or axis == 1 and "Fly pitch inputs in RATE mode, centre the stick after each"
+            or "Fly rudder inputs in RATE mode, centre the stick after each")
+        why("Data builds up while you fly in RATE mode.")
     elseif a.ffCorr < FF_MIN_CORR then
         response = "Too uneven to judge"
         why("The response varies too much to judge. Common in 3D.")
@@ -82,7 +83,7 @@ local function advise(a, axis)
         local g = a.ffGain
         local hot = g > FF_HOT
         response = string.format(hot and "%d%% faster than asked" or "%d%% slower than asked", round(math.abs(g - 1) * 100))
-        local newF = clamp(round(a.F * clamp(1 / g, 1 - FF_STEP_MAX, 1 + FF_STEP_MAX)), 1, GAIN_MAX)
+        local newF = clamp(round(a.F * clamp(1 / g, 1 - FF_STEP_MAX, 1 + FF_STEP_MAX)), 1, FF_GAIN_MAX)
         -- Keep stick-to-surface the same: FF x rate is what the pilot feels
         local newRate = clamp(round(a.rcRate * a.F / newF), 1, RC_RATE_MAX)
         act(string.format("PID Gains > %s > FF: %d -> %d", name, a.F, newF))

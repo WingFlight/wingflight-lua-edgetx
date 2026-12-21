@@ -1,3 +1,9 @@
+# 0.0.47
+
+Use with firmware that reports MSP API 22.17 (DAMPED base mode and Rate %/shared expo).
+Add DAMPED/RATE to the Base Mode page: mode selection, gyro authority and I-term stick limit.
+Change Rates to show the active rate profile's Throw, Rate % (with full-stick deg/s), and one Expo per axis shared by RATE and the throws. The Rate row is hidden when RATE is not in use. Remove the separate Throws page.
+
 # 0.0.46
 
 Version bump for release alignment; no EdgeTX Lua-relevant changes this cycle.

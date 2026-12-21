@@ -5,15 +5,12 @@ local function getDefaults()
     local defaults = {}
     defaults.roll_rcRates = {}
     defaults.roll_rcExpo = {}
-    defaults.roll_rates = {}
 
     defaults.pitch_rcRates = {}
     defaults.pitch_rcExpo = {}
-    defaults.pitch_rates = {}
 
     defaults.yaw_rcRates = {}
     defaults.yaw_rcExpo = {}
-    defaults.yaw_rates = {}
 
     defaults.roll_response_time = { min = 0, max = 250 }
     defaults.roll_accel_limit = { min = 0, max = 50000, scale = 0.1 }
@@ -53,17 +50,14 @@ local function getRcTuning(callback, callbackParam, data)
             data = getRateDefaults(data)
             data.roll_rcRates.value = wf.mspHelper.readU8(buf)
             data.roll_rcExpo.value = wf.mspHelper.readU8(buf)
-            data.roll_rates.value = wf.mspHelper.readU8(buf)
             data.roll_response_time.value = wf.mspHelper.readU8(buf)
             data.roll_accel_limit.value = wf.mspHelper.readU16(buf)
             data.pitch_rcRates.value = wf.mspHelper.readU8(buf)
             data.pitch_rcExpo.value = wf.mspHelper.readU8(buf)
-            data.pitch_rates.value = wf.mspHelper.readU8(buf)
             data.pitch_response_time.value = wf.mspHelper.readU8(buf)
             data.pitch_accel_limit.value = wf.mspHelper.readU16(buf)
             data.yaw_rcRates.value = wf.mspHelper.readU8(buf)
             data.yaw_rcExpo.value = wf.mspHelper.readU8(buf)
-            data.yaw_rates.value = wf.mspHelper.readU8(buf)
             data.yaw_response_time.value = wf.mspHelper.readU8(buf)
             data.yaw_accel_limit.value = wf.mspHelper.readU16(buf)
             data.roll_setpoint_boost_gain.value = wf.mspHelper.readU8(buf)
@@ -77,7 +71,7 @@ local function getRcTuning(callback, callbackParam, data)
             data.yaw_dynamic_deadband_filter.value = wf.mspHelper.readU8(buf)
             callback(callbackParam, data)
         end,
-        simulatorResponse = { 50, 40, 24, 0, 0, 0, 50, 40, 24, 0, 0, 0, 80, 50, 24, 0, 0, 0, 0, 15, 0, 15, 0, 90, 0, 10, 60 }
+        simulatorResponse = { 50, 40, 0, 0, 0, 50, 40, 0, 0, 0, 80, 50, 0, 0, 0, 0, 15, 0, 15, 0, 90, 0, 10, 60 }
     }
     wf.mspQueue:add(message)
 end
@@ -90,17 +84,14 @@ local function setRcTuning(data)
     }
     wf.mspHelper.writeU8(message.payload, data.roll_rcRates.value)
     wf.mspHelper.writeU8(message.payload, data.roll_rcExpo.value)
-    wf.mspHelper.writeU8(message.payload, data.roll_rates.value)
     wf.mspHelper.writeU8(message.payload, data.roll_response_time.value)
     wf.mspHelper.writeU16(message.payload, data.roll_accel_limit.value)
     wf.mspHelper.writeU8(message.payload, data.pitch_rcRates.value)
     wf.mspHelper.writeU8(message.payload, data.pitch_rcExpo.value)
-    wf.mspHelper.writeU8(message.payload, data.pitch_rates.value)
     wf.mspHelper.writeU8(message.payload, data.pitch_response_time.value)
     wf.mspHelper.writeU16(message.payload, data.pitch_accel_limit.value)
     wf.mspHelper.writeU8(message.payload, data.yaw_rcRates.value)
     wf.mspHelper.writeU8(message.payload, data.yaw_rcExpo.value)
-    wf.mspHelper.writeU8(message.payload, data.yaw_rates.value)
     wf.mspHelper.writeU8(message.payload, data.yaw_response_time.value)
     wf.mspHelper.writeU16(message.payload, data.yaw_accel_limit.value)
     wf.mspHelper.writeU8(message.payload, data.roll_setpoint_boost_gain.value)

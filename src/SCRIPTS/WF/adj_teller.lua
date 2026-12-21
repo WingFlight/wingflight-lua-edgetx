@@ -13,16 +13,13 @@ if not wf then assert(loadScript("wf.lua"))() end
 local adjfunctions = {
     -- see src/main/fc/rc_adjustments.h
 
-    -- rates
-    id5 =  { name = "Pitch Rate", wavs = { "pitch", "rate" } },
-    id6 =  { name = "Roll Rate", wavs = { "roll", "rate" } },
-    id7 =  { name = "Yaw Rate", wavs = { "yaw", "rate" } },
-    id8 =  { name = "Pitch RC Rate", wavs = { "pitch", "rc", "rate" } },
-    id9 =  { name = "Roll RC Rate", wavs = { "roll", "rc", "rate" } },
-    id10 = { name = "Yaw RC Rate", wavs = { "yaw", "rc", "rate" } },
-    id11 = { name = "Pitch RC Expo", wavs = { "pitch", "rc", "expo" } },
-    id12 = { name = "Roll RC Expo", wavs = { "roll", "rc", "expo" } },
-    id13 = { name = "Yaw RC Expo", wavs = { "yaw", "rc", "expo" } },
+    -- rates (IDs 5-7 were the removed Shape adjustments; reserved in firmware)
+    id8 =  { name = "Pitch Rate %", wavs = { "pitch", "rc", "rate" } },
+    id9 =  { name = "Roll Rate %", wavs = { "roll", "rc", "rate" } },
+    id10 = { name = "Yaw Rate %", wavs = { "yaw", "rc", "rate" } },
+    id11 = { name = "Pitch Expo", wavs = { "pitch", "rc", "expo" } },
+    id12 = { name = "Roll Expo", wavs = { "roll", "rc", "expo" } },
+    id13 = { name = "Yaw Expo", wavs = { "yaw", "rc", "expo" } },
 
     -- pids
     id14 = { name = "Pitch P Gain", wavs = { "pitch", "p", "gain" } },

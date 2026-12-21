@@ -2,9 +2,9 @@
 -- decides whether the RATE settings (box 66) can be flown.
 --
 -- Same rule as the Configurator's Rates tab and the Ethos suite: RATE is in
--- use when the base mode's rate_default is on, when the FC reports RATE as
--- the mode currently flown (base-mode status bit 0), or when Modes has a
--- non-empty RATE range, directly or linked to another mode.
+-- use when the FC reports RATE as the mode currently flown (base-mode status
+-- bit 0), or when Modes has a non-empty RATE range, directly or linked to
+-- another mode.
 
 local RATE_BOX_ID = 66
 
@@ -46,14 +46,11 @@ local function rateInUse(baseMode, supported, modeState)
     if supported == false then
         return true
     end
-    if not baseMode or not baseMode.rate_default or baseMode.rate_default.value == nil then
-        return true
-    end
-    if baseMode.rate_default.value == 1 then
+    if not baseMode or not baseMode.status then
         return true
     end
 
-    local status = (baseMode.status and baseMode.status.value) or 0
+    local status = baseMode.status.value or 0
     if status % 2 == 1 then
         return true
     end

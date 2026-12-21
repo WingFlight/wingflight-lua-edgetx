@@ -25,7 +25,6 @@ local editing = false
 local profileAdjustmentTS = nil
 local profileFieldIndex = nil
 local destFieldIndex = nil
-local fullStickFields = {}
 local baseModeSupported = nil
 local modeState = { ranges = {}, extras = {} }
 
@@ -54,26 +53,12 @@ local function copyProfile(field, page)
     wf.settingsSaved(true, false)
 end
 
-local function onRateChange(index)
-    return function(field, valueOrPage)
-        -- LVGL calls change before storing the new value; LCD calls it after.
-        if type(valueOrPage) == "number" then
-            field.data.value = valueOrPage
-        end
-        local full = fullStickFields[index]
-        if full then
-            full.data.value = (field.data.value or 0) * 5
-        end
-    end
-end
-
 local function buildForm()
     --wf.showMemoryUsage("before buildform")
     y = yMinLim - lineSpacing
     x = margin
     labels = {}
     fields = {}
-    fullStickFields = {}
 
     fields[#fields + 1] = { t = "Current rate profile", x = x, y = incY(lineSpacing), sp = x + sp * 1.17, data = { value = rcTuning.currentRateProfile, min = 0, max = 5, table = { [0] = "1", "2", "3", "4", "5", "6" } }, preEdit = startEditing, postEdit = endRateEditing }
     profileFieldIndex = #fields
@@ -102,24 +87,11 @@ local function buildForm()
 
     if modeRanges.rateInUse(baseMode, baseModeSupported, modeState) then
         local rowY = incY(tableSpacing.row)
-        labels[#labels + 1] = { t = "Rate", x = labelX, y = rowY }
-        fields[#fields + 1] = { x = colX[1], y = rowY, data = rcTuning.roll_rcRates, change = onRateChange(1) }
-        fields[#fields + 1] = { x = colX[2], y = rowY, data = rcTuning.pitch_rcRates, change = onRateChange(2) }
-        fields[#fields + 1] = { x = colX[3], y = rowY, data = rcTuning.yaw_rcRates, change = onRateChange(3) }
-
-        local fullY = incY(tableSpacing.row)
-        if narrow then
-            labels[#labels + 1] = { t = wf.units.degreesPerSecond, x = labelX, y = fullY }
-        else
-            labels[#labels + 1] = { t = "Full stick", x = labelX, y = fullY }
-        end
+        labels[#labels + 1] = { t = narrow and "Rate" or ("Rate " .. wf.units.degreesPerSecond), x = labelX, y = rowY }
         local rateFields = { rcTuning.roll_rcRates, rcTuning.pitch_rcRates, rcTuning.yaw_rcRates }
         for i = 1, 3 do
-            local data = { value = (rateFields[i].value or 0) * 5 }
-            if not narrow then data.unit = wf.units.degreesPerSecond end
-            local fullField = { x = colX[i], y = fullY, data = data, readOnly = true }
-            fields[#fields + 1] = fullField
-            fullStickFields[i] = fullField
+            rateFields[i].unit = not narrow and wf.units.degreesPerSecond or nil
+            fields[#fields + 1] = { x = colX[i], y = rowY, data = rateFields[i] }
         end
     end
 

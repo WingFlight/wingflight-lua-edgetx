@@ -17,10 +17,6 @@ local supported = nil
 fields[1] = { t = "Current PID profile", x = x, y = incY(lineSpacing), sp = x + sp * 1.17, data = { value = nil, min = 0, max = 5, table = { [0] = "1", "2", "3", "4", "5", "6" } }, preEdit = profileSwitcher.startPidEditing, postEdit = profileSwitcher.endPidEditing }
 
 incY(lineSpacing * 0.25)
-labels[#labels + 1] = { t = "Base Mode", x = x, y = incY(lineSpacing) }
-fields[#fields + 1] = { t = "Rate default",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.rate_default }
-
-incY(lineSpacing * 0.25)
 labels[#labels + 1] = { t = "Gyro Authority", x = x, y = incY(lineSpacing) }
 fields[#fields + 1] = { t = "Roll",  x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.roll_gyro_authority }
 fields[#fields + 1] = { t = "Pitch", x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.pitch_gyro_authority }
@@ -53,7 +49,7 @@ return {
         wf.useApi("mspBaseModeConfig").read(receivedBaseMode, self, baseMode, onUnsupported)
     end,
     write = function(self)
-        if supported and baseMode.rate_default.value then
+        if supported then
             wf.useApi("mspBaseModeConfig").write(baseMode,
                 function() wf.settingsSaved(true, false) end, nil,
                 function()

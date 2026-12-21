@@ -87,7 +87,8 @@ local function advise(a, axis)
         -- Keep stick-to-surface the same: FF x rate is what the pilot feels
         local newRate = clamp(round(a.rcRate * a.F / newF), 1, RC_RATE_MAX)
         act(string.format("PID Gains > %s > FF: %d -> %d", name, a.F, newF))
-        act(string.format("Rates > %s > Rate: %d -> %d", name, a.rcRate, newRate))
+        act(string.format("Rates > %s > Rate °/s: %d -> %d", name,
+            a.rcRate * RC_RATE_DPS, newRate * RC_RATE_DPS))
         why(hot and "The model turns faster than the stick asks for." or "The model turns slower than the stick asks for.")
         why("Changing FF and Rate together keeps the stick feel.")
     else
@@ -95,7 +96,8 @@ local function advise(a, axis)
         if axis == 0 and a.fullCount >= FULL_MIN_COUNT and a.fullSatCount >= FULL_SAT_SHARE * a.fullCount
                 and a.fullMaxRate < FULL_REACH * a.rcRate * RC_RATE_DPS then
             local newRate = clamp(round(a.fullMaxRate / RC_RATE_DPS), 1, RC_RATE_MAX)
-            act(string.format("Rates > %s > Rate: %d -> %d", name, a.rcRate, newRate))
+            act(string.format("Rates > %s > Rate °/s: %d -> %d", name,
+                a.rcRate * RC_RATE_DPS, newRate * RC_RATE_DPS))
             why(string.format("Full stick asks %d deg/s but the model tops out at %d.", a.rcRate * RC_RATE_DPS, a.fullMaxRate))
         end
     end

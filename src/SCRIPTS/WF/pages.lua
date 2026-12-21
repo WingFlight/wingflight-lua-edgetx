@@ -9,7 +9,6 @@ end
 
 addPage("showStatus", "Status", "status", true)
 addPage("showRates", "Rates", "rates", true)
-addPage("showThrows", "Throws", "throws", true)
 addPage("showRateDynamics", "Rate Dynamics", "rate_dynamics", true)
 addPage("showPidGains", "PID Gains", "profile_pids", true)
 addPage("showPidController", "PID Controller", "profile_pidcon", true)

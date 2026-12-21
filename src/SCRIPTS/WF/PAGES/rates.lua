@@ -30,8 +30,8 @@ local endRateEditing = function(field, page)
 end
 
 local function copyProfile(field, page)
-    local source = page.fields[13].data.value
-    local dest = page.fields[14].data.value
+    local source = page.fields[7].data.value
+    local dest = page.fields[8].data.value
     if source == dest then return end
 
     local mspCopyProfile = {
@@ -68,22 +68,14 @@ local function buildForm()
     y = tableStartY
     labels[#labels + 1] = { t = rcTuning.columnHeaders[3], x = x, y = incY(tableSpacing.header) }
     labels[#labels + 1] = { t = rcTuning.columnHeaders[4], x = x, y = incY(tableSpacing.header) }
-    fields[#fields + 1] = {              x = x, y = incY(tableSpacing.row), data = rcTuning.roll_rates }
-    fields[#fields + 1] = {              x = x, y = incY(tableSpacing.row), data = rcTuning.pitch_rates }
-    fields[#fields + 1] = {              x = x, y = incY(tableSpacing.row), data = rcTuning.yaw_rates }
-
-    x = x + tableSpacing.col
-    y = tableStartY
-    labels[#labels + 1] = { t = rcTuning.columnHeaders[5], x = x, y = incY(tableSpacing.header) }
-    labels[#labels + 1] = { t = rcTuning.columnHeaders[6], x = x, y = incY(tableSpacing.header) }
     fields[#fields + 1] = {              x = x, y = incY(tableSpacing.row), data = rcTuning.roll_rcExpo }
     fields[#fields + 1] = {              x = x, y = incY(tableSpacing.row), data = rcTuning.pitch_rcExpo }
     fields[#fields + 1] = {              x = x, y = incY(tableSpacing.row), data = rcTuning.yaw_rcExpo }
 
     x = margin
     incY(lineSpacing * 0.5)
-    fields[13] = { t = "Current rate profile",            x = x,          y = incY(lineSpacing), sp = x + sp * 1.17, data = { min = 0, max = 5, value = rcTuning.currentRateProfile, table = { [0] = "1", "2", "3", "4", "5", "6" } }, preEdit = startEditing, postEdit = endRateEditing }
-    fields[14] = { t = "Destination profile",             x = x,          y = incY(lineSpacing), sp = x + sp * 1.17, data = { min = 0, max = 5, value = rcTuning.destRateProfile, table = { [0] = "1", "2", "3", "4", "5", "6" } } }
+    fields[7] = { t = "Current rate profile",            x = x,          y = incY(lineSpacing), sp = x + sp * 1.17, data = { min = 0, max = 5, value = rcTuning.currentRateProfile, table = { [0] = "1", "2", "3", "4", "5", "6" } }, preEdit = startEditing, postEdit = endRateEditing }
+    fields[8] = { t = "Destination profile",             x = x,          y = incY(lineSpacing), sp = x + sp * 1.17, data = { min = 0, max = 5, value = rcTuning.destRateProfile, table = { [0] = "1", "2", "3", "4", "5", "6" } } }
     fields[#fields + 1] = { t = "[Copy Current to Dest]", x = x + indent, y = incY(lineSpacing), preEdit = copyProfile }
     --wf.showMemoryUsage("after buildform")
 end
@@ -130,7 +122,7 @@ return {
     end,
 
     onProcessedMspStatus = function(self, status)
-        local currentField = self.fields[13]
+        local currentField = self.fields[7]
         if currentField.data.value ~= status.rateProfile and not editing then
             if currentField.data.value then
                 profileAdjustmentTS = wf.clock()
@@ -138,7 +130,7 @@ return {
             currentField.data.value = status.rateProfile
             rcTuning.currentRateProfile = status.rateProfile
         end
-        local destField = self.fields[14]
+        local destField = self.fields[8]
         if not destField.data.value then
             if status.rateProfile < 5 then
                 destField.data.value = status.rateProfile + 1

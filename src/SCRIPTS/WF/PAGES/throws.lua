@@ -22,12 +22,6 @@ fields[#fields + 1] = { t = "Roll",  x = x + indent, y = incY(lineSpacing), sp =
 fields[#fields + 1] = { t = "Pitch", x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.pitch_throw }
 fields[#fields + 1] = { t = "Yaw",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.yaw_throw }
 
-incY(lineSpacing * 0.25)
-labels[#labels + 1] = { t = "Throw Expo", x = x, y = incY(lineSpacing) }
-fields[#fields + 1] = { t = "Roll",  x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.roll_throw_expo }
-fields[#fields + 1] = { t = "Pitch", x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.pitch_throw_expo }
-fields[#fields + 1] = { t = "Yaw",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.yaw_throw_expo }
-
 local function onUnsupported(page)
     if supported ~= false then
         supported = false

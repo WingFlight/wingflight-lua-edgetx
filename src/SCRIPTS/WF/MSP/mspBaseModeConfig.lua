@@ -10,7 +10,9 @@
 -- with rate_default 0, so saving a legacy board migrates it to DAMPED.
 -- Version 5 appends the DAMPED lock of the current PID profile after the
 -- status (15 bytes total): U8 strength (%, 0 = off), U8 leak_time (0.1 s),
--- U8 deadband (%), U8 relax_time (10 ms).
+-- U8 deadband (%), U8 relax_time (10 ms). Newer firmware adds more bytes to
+-- version 5 (U8 rate_mode, the axes the RATE switch applies to), which are
+-- ignored here; the write leaves them out and the firmware keeps their value.
 --
 -- Write: the same settings without the version byte and status, 9 bytes
 -- (10 with the legacy rate_default byte for version 3 firmware, 13 with the
@@ -51,13 +53,13 @@ local function getBaseModeConfig(callback, callbackParam, data, errorCallback)
     local message = {
         command = 0x5F3E, -- MSP2_WING_BASE_MODE_CONFIG
         processReply = function(self, buf)
-            -- Version 5 is 15 bytes, version 4 without the DAMPED lock is 11;
+            -- Version 5 is 15 bytes or more, version 4 without the DAMPED lock is 11;
             -- legacy version 3 is 12 bytes with the removed rate_default byte
             -- after the version. Anything else is a layout this script does
             -- not know, so treat it as unsupported.
             local version = buf[1]
             local expected = version == 5 and 15 or (version == 4 and 11 or (version == 3 and 12 or 0))
-            if expected == 0 or #buf ~= expected then
+            if expected == 0 or #buf < expected or (version ~= 5 and #buf ~= expected) then
                 if errorCallback then errorCallback(callbackParam) end
                 return
             end

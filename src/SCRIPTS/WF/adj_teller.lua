@@ -120,6 +120,9 @@ local adjfunctions = {
     id120 = { name = "Roll I-term Relax", wavs = { "roll", "i", "cutoff" } },
     id121 = { name = "Pitch I-term Relax", wavs = { "pitch", "i", "cutoff" } },
     id122 = { name = "Yaw I-term Relax", wavs = { "yaw", "i", "cutoff" } },
+
+    -- DAMPED lock strength (%, 0 = off); no dedicated sound yet
+    id126 = { name = "DAMPED Lock", wavs = { "gain" } },
 }
 
 local function getTelemetryId(name)

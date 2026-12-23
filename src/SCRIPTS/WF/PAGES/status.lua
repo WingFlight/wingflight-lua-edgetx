@@ -67,7 +67,7 @@ local function armingDisableFlagsToString(flags)
             if i == 11 then t = t .. "Load" end
             if i == 12 then t = t .. "Calibrating" end
             if i == 13 then t = t .. "CLI" end
-            if i == 14 then t = t .. "CMS Menu" end
+            if i == 14 then t = t .. "No Arm Switch" end
             if i == 15 then t = t .. "BST" end
             if i == 16 then t = t .. "MSP" end
             if i == 17 then t = t .. "Paralyze" end

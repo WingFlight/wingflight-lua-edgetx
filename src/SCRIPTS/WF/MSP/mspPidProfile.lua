@@ -1,7 +1,8 @@
 -- MSP_PID_PROFILE / MSP_SET_PID_PROFILE: verified against Wingflight msp.c.
 -- The 51-byte base is followed by 5 reserved bytes (1 + 4, Auto Hover until 22.11),
 -- then API 22.4 axis limits (4), then API 22.10 GPS speed attenuation (4),
--- then API 22.13 Angle mode damping (1), then snap relax (6), then prop-hang relax (4).
+-- then API 22.13 Angle mode damping (1), then snap relax (6), then prop-hang relax (4),
+-- then Adaptive Attitude Lock (11).
 -- Only write extensions received from the FC.
 local axisLimits = {
     {key = "angle_roll_limit", shared = "angle_level_limit", max = 90},
@@ -65,6 +66,16 @@ local function getDefaults()
     data.prop_hang_strength = { min = 0, max = 100, unit = wf.units.percentage }
     data.prop_hang_angle = { min = 5, max = 45, unit = wf.units.degrees }
     data.prop_hang_fade = { min = 0, max = 2000, unit = "ms" }
+    -- Adaptive Attitude Lock: gain is deg/s per degree x10, relax time x10 ms
+    data.aal_gain_roll = { min = 0, max = 250, scale = 10 }
+    data.aal_gain_pitch = { min = 0, max = 250, scale = 10 }
+    data.aal_gain_yaw = { min = 0, max = 250, scale = 10 }
+    data.aal_deadband = { min = 0, max = 100, unit = wf.units.percentage }
+    data.aal_authority_min = { min = 0, max = 100, unit = wf.units.percentage }
+    data.aal_max_error = { min = 5, max = 80, unit = wf.units.degrees }
+    data.aal_relax_time = { min = 1, max = 250, scale = 100, unit = wf.units.seconds }
+    data.aal_capture_time = { min = 0, max = 2000, unit = "ms" }
+    data.aal_max_rate = { min = 10, max = 1800, unit = wf.units.degreesPerSecond }
     for _, limit in ipairs(axisLimits) do
         data[limit.key] = { min = 10, max = limit.max, unit = wf.units.degrees }
     end
@@ -131,6 +142,7 @@ local function getPidProfile(callback, callbackParam, data)
             data.has_level_damping = #buf >= 65
             data.has_snap_relax = #buf >= 71
             data.has_prop_hang = #buf >= 75
+            data.has_aal = #buf >= 86
             -- reserved, was Auto Hover roll deadband and throttle assist
             if data.has_roll_deadband then
                 wf.mspHelper.readU8(buf)
@@ -183,6 +195,26 @@ local function getPidProfile(callback, callbackParam, data)
                 data.prop_hang_angle.value = wf.mspHelper.readU8(buf)
                 data.prop_hang_fade.value = wf.mspHelper.readU16(buf)
             end
+            data.aal_gain_roll.value = nil
+            data.aal_gain_pitch.value = nil
+            data.aal_gain_yaw.value = nil
+            data.aal_deadband.value = nil
+            data.aal_authority_min.value = nil
+            data.aal_max_error.value = nil
+            data.aal_relax_time.value = nil
+            data.aal_capture_time.value = nil
+            data.aal_max_rate.value = nil
+            if data.has_aal then
+                data.aal_gain_roll.value = wf.mspHelper.readU8(buf)
+                data.aal_gain_pitch.value = wf.mspHelper.readU8(buf)
+                data.aal_gain_yaw.value = wf.mspHelper.readU8(buf)
+                data.aal_deadband.value = wf.mspHelper.readU8(buf)
+                data.aal_authority_min.value = wf.mspHelper.readU8(buf)
+                data.aal_max_error.value = wf.mspHelper.readU8(buf)
+                data.aal_relax_time.value = wf.mspHelper.readU8(buf)
+                data.aal_capture_time.value = wf.mspHelper.readU16(buf)
+                data.aal_max_rate.value = wf.mspHelper.readU16(buf)
+            end
             callback(callbackParam, data)
         end,
         simulatorResponse = {
@@ -202,7 +234,9 @@ local function getPidProfile(callback, callbackParam, data)
             100, 0, 150, 0,                 -- SPA gain, curve, speed max
             25,                             -- angle damping
             100, 60, 144, 1, 94, 1,         -- snap relax strength, threshold, window, hold (350 ms)
-            100, 20, 244, 1                 -- prop-hang relax strength, angle, fade (500 ms)
+            100, 20, 244, 1,                -- prop-hang relax strength, angle, fade (500 ms)
+            40, 40, 40, 5, 0, 30, 20,       -- AAL gains (4.0), deadband, min authority, max error, relax (0.2 s)
+            44, 1, 44, 1                    -- AAL capture time (300 ms), max rate (300 deg/s)
         },
     }
     wf.mspQueue:add(message)
@@ -294,6 +328,17 @@ local function setPidProfile(data)
         wf.mspHelper.writeU8(message.payload, data.prop_hang_strength.value)
         wf.mspHelper.writeU8(message.payload, data.prop_hang_angle.value)
         wf.mspHelper.writeU16(message.payload, data.prop_hang_fade.value)
+    end
+    if data.has_axis_limits and data.has_fw_spa and data.has_level_damping and data.has_snap_relax and data.has_prop_hang and data.has_aal then
+        wf.mspHelper.writeU8(message.payload, data.aal_gain_roll.value)
+        wf.mspHelper.writeU8(message.payload, data.aal_gain_pitch.value)
+        wf.mspHelper.writeU8(message.payload, data.aal_gain_yaw.value)
+        wf.mspHelper.writeU8(message.payload, data.aal_deadband.value)
+        wf.mspHelper.writeU8(message.payload, data.aal_authority_min.value)
+        wf.mspHelper.writeU8(message.payload, data.aal_max_error.value)
+        wf.mspHelper.writeU8(message.payload, data.aal_relax_time.value)
+        wf.mspHelper.writeU16(message.payload, data.aal_capture_time.value)
+        wf.mspHelper.writeU16(message.payload, data.aal_max_rate.value)
     end
     wf.mspQueue:add(message)
 end

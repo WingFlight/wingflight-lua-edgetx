@@ -105,6 +105,22 @@ local function buildProfileFields()
         fields[#fields + 1] = { t = "Fade-out",            x = x + indent, y = incY(lineSpacing), sp = x + sp, data = pidProfile.prop_hang_fade }
     end
 
+    if pidProfile.has_aal then
+        -- Adaptive Attitude Lock flight mode: spring-held attitude at centre stick
+        incY(lineSpacing * 0.25)
+        labels[#labels + 1] = { t = "Adaptive Att Lock",   x = x,          y = incY(lineSpacing) }
+        labels[#labels + 1] = { t = "Gain",                x = x + indent, y = incY(lineSpacing), bold = false }
+        fields[#fields + 1] = { t = "Roll",                x = x + indent*2, y = incY(lineSpacing), sp = x + sp, data = pidProfile.aal_gain_roll }
+        fields[#fields + 1] = { t = "Pitch",               x = x + indent*2, y = incY(lineSpacing), sp = x + sp, data = pidProfile.aal_gain_pitch }
+        fields[#fields + 1] = { t = "Yaw",                 x = x + indent*2, y = incY(lineSpacing), sp = x + sp, data = pidProfile.aal_gain_yaw }
+        fields[#fields + 1] = { t = "Deadband",            x = x + indent, y = incY(lineSpacing), sp = x + sp, data = pidProfile.aal_deadband }
+        fields[#fields + 1] = { t = "Min authority",       x = x + indent, y = incY(lineSpacing), sp = x + sp, data = pidProfile.aal_authority_min }
+        fields[#fields + 1] = { t = "Max error",           x = x + indent, y = incY(lineSpacing), sp = x + sp, data = pidProfile.aal_max_error }
+        fields[#fields + 1] = { t = "Max rate",            x = x + indent, y = incY(lineSpacing), sp = x + sp, data = pidProfile.aal_max_rate }
+        fields[#fields + 1] = { t = "Capture time",        x = x + indent, y = incY(lineSpacing), sp = x + sp, data = pidProfile.aal_capture_time }
+        fields[#fields + 1] = { t = "Relax time",          x = x + indent, y = incY(lineSpacing), sp = x + sp, data = pidProfile.aal_relax_time }
+    end
+
 end
 
 local function receivedPidProfile(page, _)

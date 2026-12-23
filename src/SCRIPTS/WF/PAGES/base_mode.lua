@@ -41,10 +41,7 @@ local function showLock(show)
     y = lockY
     incY(lineSpacing * 0.25)
     labels[#labels + 1] = { t = "DAMPED Lock", x = x, y = incY(lineSpacing) }
-    fields[#fields + 1] = { t = "Strength",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.damped_lock_strength }
-    fields[#fields + 1] = { t = "Leak time",  x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.damped_lock_leak_time }
-    fields[#fields + 1] = { t = "Deadband",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.damped_lock_deadband }
-    fields[#fields + 1] = { t = "Relax time", x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.damped_lock_relax_time }
+    fields[#fields + 1] = { t = "Strength (0=Off)",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.damped_lock_strength }
 end
 
 local function onUnsupported(page)

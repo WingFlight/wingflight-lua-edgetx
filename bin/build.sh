@@ -1,9 +1,22 @@
 #!/usr/bin/env bash
 
 TARGET=${1:-obj}
+VERSION=${2:-}
 
 rm -fr ${TARGET}
 cp -fr src ${TARGET}
+
+# A package names the version it was built as, so the radio and the updaters see it.
+if [ -n "${VERSION}" ]
+then
+    if ! [[ ${VERSION} =~ ^[0-9][0-9A-Za-z.-]*$ ]]
+    then
+        echo "Invalid version: ${VERSION}" >&2
+        exit 1
+    fi
+    sed -i -E "s/^(    luaVersion = )\"[^\"]*\"/\1\"${VERSION}\"/" ${TARGET}/SCRIPTS/WF/wf.lua
+    grep -q "luaVersion = \"${VERSION}\"" ${TARGET}/SCRIPTS/WF/wf.lua || { echo "Could not set luaVersion" >&2; exit 1; }
+fi
 
 MANIFEST=(`find ${TARGET} -name '*.lua' -type f | sort`)
 

@@ -37,7 +37,7 @@ jobs:
         cat ${GITHUB_ENV}
 
     - name: Make release package
-      run: make package ZIPFILE="wingflight-lua-edgetx-${{ env.GIT_VER }}.zip"
+      run: make package VERSION="${{ env.GIT_VER }}" ZIPFILE="wingflight-lua-edgetx-${{ env.GIT_VER }}.zip"
 
     - name: Create Release
       run: |

@@ -28,7 +28,7 @@ jobs:
         cat ${GITHUB_ENV}
 
     - name: Make snapshot package
-      run: make package ZIPFILE="wingflight-lua-edgetx-snapshot-${{ env.GIT_VER }}.zip"
+      run: make package VERSION="${{ env.GIT_VER }}" ZIPFILE="wingflight-lua-edgetx-snapshot-${{ env.GIT_VER }}.zip"
 
     - name: Create Snapshot
       run: |

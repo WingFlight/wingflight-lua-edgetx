@@ -1,8 +1,13 @@
 # 0.0.47
 
-Use with firmware that reports MSP API 22.17 (DAMPED base mode and Rate %/shared expo).
-Add DAMPED/RATE to the Base Mode page: mode selection, gyro authority and I-term stick limit.
-Change Rates to show the active rate profile's Throw, Rate % (with full-stick deg/s), and one Expo per axis shared by RATE and the throws. The Rate row is hidden when RATE is not in use. Remove the separate Throws page.
+Use with the 0.0.47 firmware (MSP API 22.17); older firmware is not supported. Before you update a model, read https://doc.wingflight.org/getting-started/upgrading-to-damped/.
+Add a Base Mode page: gyro authority, I-term stick limit and DAMPED lock strength.
+Change Rates to show the active rate profile's Throw, Rate in deg/s and one Expo per axis, shared by RATE and the throws. The Rate row is hidden when RATE is not in use.
+Change the F gain range to 0 to 200%, and the Tune Advisor to refer to RATE, the only mode it collects data in.
+Raise the master gain limit to 300%.
+Name the DAMPED Lock adjustment in the Adjustment Teller, and the missing ARM switch arming block on the Status page.
+Fix a base mode save refused while armed being shown as saved.
+Fix every package reporting version 2.3.0; it now reports its own version.
 
 # 0.0.46
 

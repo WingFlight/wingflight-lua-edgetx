@@ -28,20 +28,27 @@ fields[#fields + 1] = { t = "Roll",  x = x + indent, y = incY(lineSpacing), sp =
 fields[#fields + 1] = { t = "Pitch", x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.pitch_iterm_stick_limit }
 fields[#fields + 1] = { t = "Yaw",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.yaw_iterm_stick_limit }
 
--- DAMPED lock (payload version 5): shown only when the FC sends it.
+-- DAMPED lock and stick rate: each shown only when the FC sends it.
 local baseFieldCount = #fields
 local baseLabelCount = #labels
-local lockY = y
+local dampedY = y
 
-local function showLock(show)
+local function showDamped(lock, stickRate)
     if #fields < baseFieldCount then return end -- cleared by onUnsupported
     for i = #fields, baseFieldCount + 1, -1 do fields[i] = nil end
     for i = #labels, baseLabelCount + 1, -1 do labels[i] = nil end
-    if not show then return end
-    y = lockY
+    if not lock then return end
+    y = dampedY
     incY(lineSpacing * 0.25)
     labels[#labels + 1] = { t = "DAMPED Lock", x = x, y = incY(lineSpacing) }
     fields[#fields + 1] = { t = "Strength (0=Off)",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.damped_lock_strength }
+
+    if not stickRate then return end
+    incY(lineSpacing * 0.25)
+    labels[#labels + 1] = { t = "DAMPED Stick Rate", x = x, y = incY(lineSpacing) }
+    fields[#fields + 1] = { t = "Roll",  x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.roll_damped_stick_rate }
+    fields[#fields + 1] = { t = "Pitch", x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.pitch_damped_stick_rate }
+    fields[#fields + 1] = { t = "Yaw",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.yaw_damped_stick_rate }
 end
 
 local function onUnsupported(page)
@@ -56,7 +63,7 @@ end
 
 local function receivedBaseMode(page)
     supported = true
-    showLock(baseMode.version >= 5)
+    showDamped(baseMode.version >= 5, baseMode.hasStickRate)
     wf.onPageReady(page)
 end
 

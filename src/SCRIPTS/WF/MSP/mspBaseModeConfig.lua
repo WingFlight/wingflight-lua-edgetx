@@ -11,12 +11,14 @@
 -- Version 5 appends the DAMPED lock of the current PID profile after the
 -- status (15 bytes total): U8 strength (%, 0 = off), U8 leak_time (0.1 s),
 -- U8 deadband (%), U8 relax_time (10 ms). Newer firmware adds more bytes to
--- version 5 (U8 rate_mode, the axes the RATE switch applies to), which are
--- ignored here; the write leaves them out and the firmware keeps their value.
+-- version 5: U8 rate_mode (the axes the RATE switch applies to; kept, not
+-- shown), then U16 x3 DAMPED stick rate in deg/s (22 bytes total). Later bytes
+-- are ignored; the firmware keeps the value of anything a write leaves out.
 --
 -- Write: the same settings without the version byte and status, 9 bytes
 -- (10 with the legacy rate_default byte for version 3 firmware, 13 with the
--- DAMPED lock appended for version 5 firmware). Values are
+-- DAMPED lock appended for version 5 firmware, 20 with rate_mode and the
+-- DAMPED stick rate when the reply had them). Values are
 -- clamped and applied immediately by the firmware. The firmware refuses the
 -- write while armed (errorCallback).
 
@@ -38,6 +40,14 @@ local function getDefaults()
     defaults.damped_lock_leak_time = { min = 5, max = 250, value = 30, scale = 10, unit = wf.units.seconds }
     defaults.damped_lock_deadband = { min = 0, max = 100, value = 5, unit = wf.units.percentage }
     defaults.damped_lock_relax_time = { min = 1, max = 250, value = 20, scale = 100, unit = wf.units.seconds }
+
+    -- DAMPED stick rate (22 byte version 5 reply): 0 damps all rotation.
+    defaults.roll_damped_stick_rate = { min = 0, max = 2000, value = 0, unit = wf.units.degreesPerSecond }
+    defaults.pitch_damped_stick_rate = { min = 0, max = 2000, value = 0, unit = wf.units.degreesPerSecond }
+    defaults.yaw_damped_stick_rate = { min = 0, max = 2000, value = 0, unit = wf.units.degreesPerSecond }
+    -- True when the last reply had the DAMPED stick rate.
+    defaults.hasStickRate = false
+    defaults.rate_mode = { value = 0 }
 
     -- Read-only status from the reply; not shown by the pages.
     defaults.status = { value = 0 }
@@ -84,6 +94,13 @@ local function getBaseModeConfig(callback, callbackParam, data, errorCallback)
                 data.damped_lock_deadband.value = wf.mspHelper.readU8(buf)
                 data.damped_lock_relax_time.value = wf.mspHelper.readU8(buf)
             end
+            data.hasStickRate = version == 5 and #buf >= 22
+            if data.hasStickRate then
+                data.rate_mode.value = wf.mspHelper.readU8(buf)
+                data.roll_damped_stick_rate.value = wf.mspHelper.readU16(buf)
+                data.pitch_damped_stick_rate.value = wf.mspHelper.readU16(buf)
+                data.yaw_damped_stick_rate.value = wf.mspHelper.readU16(buf)
+            end
             callback(callbackParam, data)
         end,
         errorHandler = function(self)
@@ -96,14 +113,17 @@ local function getBaseModeConfig(callback, callbackParam, data, errorCallback)
             0, 0, 0,      -- iterm_stick_limit
             0,      -- status
             0, 30, 5, 20, -- DAMPED lock strength, leak (3.0 s), deadband, relax (0.2 s)
+            7,      -- rate_mode
+            0, 0, 0, 0, 0, 0, -- DAMPED stick rate roll/pitch/yaw (U16)
         },
     }
     wf.mspQueue:add(message)
 end
 
--- 9 bytes (10 for legacy version 3 firmware, 13 for version 5): the same
--- settings without the version or status, plus rate_default 0 when the board
--- still expects it, or the DAMPED lock when the board reported it.
+-- 9 bytes (10 for legacy version 3 firmware, 13 or 20 for version 5): the
+-- same settings without the version or status, plus rate_default 0 when the
+-- board still expects it, or the DAMPED lock and stick rate when the board
+-- reported them.
 local function setBaseModeConfig(data, callback, callbackParam, errorCallback)
     local message = {
         command = 0x5F3F, -- MSP2_WING_SET_BASE_MODE_CONFIG
@@ -133,6 +153,12 @@ local function setBaseModeConfig(data, callback, callbackParam, errorCallback)
         wf.mspHelper.writeU8(message.payload, data.damped_lock_leak_time.value)
         wf.mspHelper.writeU8(message.payload, data.damped_lock_deadband.value)
         wf.mspHelper.writeU8(message.payload, data.damped_lock_relax_time.value)
+    end
+    if data.hasStickRate then
+        wf.mspHelper.writeU8(message.payload, data.rate_mode.value)
+        wf.mspHelper.writeU16(message.payload, data.roll_damped_stick_rate.value)
+        wf.mspHelper.writeU16(message.payload, data.pitch_damped_stick_rate.value)
+        wf.mspHelper.writeU16(message.payload, data.yaw_damped_stick_rate.value)
     end
     wf.mspQueue:add(message)
 end

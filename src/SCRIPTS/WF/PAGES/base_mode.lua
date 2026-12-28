@@ -41,7 +41,7 @@ local function showDamped(lock, stickRate)
     y = dampedY
     incY(lineSpacing * 0.25)
     labels[#labels + 1] = { t = "DAMPED Lock", x = x, y = incY(lineSpacing) }
-    fields[#fields + 1] = { t = "Strength (0=Off)",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.damped_lock_strength }
+    fields[#fields + 1] = { t = "Saved strength",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.damped_lock_strength }
 
     if not stickRate then return end
     incY(lineSpacing * 0.25)

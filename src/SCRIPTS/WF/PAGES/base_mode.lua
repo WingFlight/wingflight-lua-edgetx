@@ -12,7 +12,13 @@ local labels = {}
 local fields = {}
 local profileSwitcher = wf.executeScript("PAGES/helpers/profileSwitcher.lua")
 local baseMode = wf.useApi("mspBaseModeConfig").getDefaults()
+local mspLockLive = wf.useApi("mspLockLive")
 local supported = nil
+-- The lock strength the FC is using, which a knob sets in place of the saved one. nil: not sent
+local LIVE_PERIOD = 2 -- seconds
+local lockLive = { value = nil, unit = wf.units.percentage }
+local knobChannel = nil
+local liveReadTS = nil
 
 fields[1] = { t = "Current PID profile", x = x, y = incY(lineSpacing), sp = x + sp * 1.17, data = { value = nil, min = 0, max = 5, table = { [0] = "1", "2", "3", "4", "5", "6" } }, preEdit = profileSwitcher.startPidEditing, postEdit = profileSwitcher.endPidEditing }
 
@@ -43,6 +49,9 @@ local function showDamped(lock)
     incY(lineSpacing * 0.25)
     labels[#labels + 1] = { t = "DAMPED Lock", x = x, y = incY(lineSpacing) }
     fields[#fields + 1] = { t = "Saved strength",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.damped_lock_strength }
+    if lockLive.value == nil then return end
+    local label = knobChannel and "In force (CH" .. knobChannel .. ")" or "In force"
+    fields[#fields + 1] = { t = label, x = x + indent, y = incY(lineSpacing), sp = x + sp, data = lockLive, readOnly = true }
 end
 
 local function onUnsupported(page)
@@ -57,8 +66,28 @@ end
 
 local function receivedBaseMode(page)
     supported = true
-    showDamped(baseMode.version >= 5)
-    wf.onPageReady(page)
+    if baseMode.version < 5 then
+        showDamped(false)
+        wf.onPageReady(page)
+        return
+    end
+    mspLockLive.getStrength(function(_, strength)
+        lockLive.value = strength
+        liveReadTS = wf.clock()
+        local function show(_, channel)
+            knobChannel = channel
+            showDamped(true)
+            wf.onPageReady(page)
+        end
+        if strength == nil then show() else mspLockLive.getKnobChannel(show) end
+    end)
+end
+
+local function onLiveStrength(_, strength)
+    if strength then
+        lockLive.value = strength
+        wf.lcdNeedsInvalidate = true
+    end
 end
 
 return {
@@ -82,6 +111,10 @@ return {
     profileSwitcher = profileSwitcher,
 
     timer = function(self)
+        if lockLive.value and wf.mspQueue:isProcessed() and wf.clock() - liveReadTS >= LIVE_PERIOD then
+            liveReadTS = wf.clock()
+            mspLockLive.getStrength(onLiveStrength)
+        end
         self.profileSwitcher.checkStatus(self)
     end,
 }

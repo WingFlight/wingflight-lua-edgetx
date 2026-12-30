@@ -61,7 +61,6 @@ local scripts = {
     "/SCRIPTS/WF/MSP/mspFlightStats.lua",
     "/SCRIPTS/WF/MSP/mspHelper.lua",
     "/SCRIPTS/WF/MSP/mspMixer.lua",
-    "/SCRIPTS/WF/MSP/mspModeRanges.lua",
     "/SCRIPTS/WF/MSP/mspName.lua",
     "/SCRIPTS/WF/MSP/mspPidProfile.lua",
     "/SCRIPTS/WF/MSP/mspPidTuning.lua",

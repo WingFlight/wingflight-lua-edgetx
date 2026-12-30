@@ -18,7 +18,6 @@ local labels = {}
 local fields = {}
 local rcTuning = wf.useApi("mspRcTuning").getDefaults()
 local baseMode = wf.useApi("mspBaseModeConfig").getDefaults()
-local modeRanges = wf.useApi("mspModeRanges")
 --wf.showMemoryUsage("after getDefaults")
 collectgarbage()
 local editing = false
@@ -26,7 +25,6 @@ local profileAdjustmentTS = nil
 local profileFieldIndex = nil
 local destFieldIndex = nil
 local baseModeSupported = nil
-local modeState = { ranges = {}, extras = {} }
 
 local startEditing = function(field, page)
     editing = true
@@ -85,7 +83,10 @@ local function buildForm()
         fields[#fields + 1] = { x = colX[3], y = rowY, data = baseMode.yaw_throw }
     end
 
-    if modeRanges.rateInUse(baseMode, baseModeSupported, modeState) then
+    -- Older firmware without the DAMPED base mode only. Otherwise the full-stick rate
+    -- just limits ANGLE and a thrust vector gimbal, and is a CLI setting; saving
+    -- writes it back as read.
+    if baseModeSupported == false then
         local rowY = incY(tableSpacing.row)
         labels[#labels + 1] = { t = narrow and "Rate" or ("Rate " .. wf.units.degreesPerSecond), x = labelX, y = rowY }
         local rateFields = { rcTuning.roll_rcRates, rcTuning.pitch_rcRates, rcTuning.yaw_rcRates }
@@ -121,28 +122,14 @@ local function finishPage(page)
     wf.onPageReady(page)
 end
 
-local function receivedModes(page, data)
-    modeState = data or { ranges = {}, extras = {} }
-    finishPage(page)
-end
-
-local function onModesError(page)
-    modeState = { ranges = {}, extras = {} }
-    finishPage(page)
-end
-
-local function readModes(page)
-    modeRanges.read(receivedModes, page, onModesError)
-end
-
 local function receivedBaseMode(page)
     baseModeSupported = true
-    readModes(page)
+    finishPage(page)
 end
 
 local function onBaseModeUnsupported(page)
     baseModeSupported = false
-    readModes(page)
+    finishPage(page)
 end
 
 local function receivedRcTuning(page)
@@ -153,7 +140,6 @@ return {
     read = function(self)
         self.isReady = false
         baseModeSupported = nil
-        modeState = { ranges = {}, extras = {} }
         mspStatus.getStatus(self.onProcessedMspStatus, self)
         wf.useApi("mspRcTuning").read(receivedRcTuning, self, rcTuning)
     end,

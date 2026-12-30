@@ -28,12 +28,13 @@ fields[#fields + 1] = { t = "Roll",  x = x + indent, y = incY(lineSpacing), sp =
 fields[#fields + 1] = { t = "Pitch", x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.pitch_iterm_stick_limit }
 fields[#fields + 1] = { t = "Yaw",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.yaw_iterm_stick_limit }
 
--- DAMPED lock and stick rate: each shown only when the FC sends it.
+-- DAMPED lock: shown only when the FC sends it. The DAMPED stick rate in the same message is
+-- not shown: it is in deg/s, and the Tune Advisor page measures and writes it.
 local baseFieldCount = #fields
 local baseLabelCount = #labels
 local dampedY = y
 
-local function showDamped(lock, stickRate)
+local function showDamped(lock)
     if #fields < baseFieldCount then return end -- cleared by onUnsupported
     for i = #fields, baseFieldCount + 1, -1 do fields[i] = nil end
     for i = #labels, baseLabelCount + 1, -1 do labels[i] = nil end
@@ -42,13 +43,6 @@ local function showDamped(lock, stickRate)
     incY(lineSpacing * 0.25)
     labels[#labels + 1] = { t = "DAMPED Lock", x = x, y = incY(lineSpacing) }
     fields[#fields + 1] = { t = "Saved strength",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.damped_lock_strength }
-
-    if not stickRate then return end
-    incY(lineSpacing * 0.25)
-    labels[#labels + 1] = { t = "DAMPED Stick Rate", x = x, y = incY(lineSpacing) }
-    fields[#fields + 1] = { t = "Roll",  x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.roll_damped_stick_rate }
-    fields[#fields + 1] = { t = "Pitch", x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.pitch_damped_stick_rate }
-    fields[#fields + 1] = { t = "Yaw",   x = x + indent, y = incY(lineSpacing), sp = x + sp, data = baseMode.yaw_damped_stick_rate }
 end
 
 local function onUnsupported(page)
@@ -63,7 +57,7 @@ end
 
 local function receivedBaseMode(page)
     supported = true
-    showDamped(baseMode.version >= 5, baseMode.hasStickRate)
+    showDamped(baseMode.version >= 5)
     wf.onPageReady(page)
 end
 

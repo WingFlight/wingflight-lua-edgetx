@@ -50,6 +50,7 @@ local TURN_MIN_CORR = 0.85
 local STICK_LOSS_BAD = 0.1
 local STICK_RATE_SLACK = 0.85       -- set already, and within 15% of the turn: left alone
 local STICK_RATE_STEP = 10          -- deg/s
+local STICK_RATE_FIRST = 0.5        -- share of the turn set first: set too high, it feels loose
 local STICK_RATE_MAX = 2000
 
 local STEP_UP = 1.2
@@ -141,11 +142,13 @@ local function advise(a, axis)
         local loss = round(a.stickLoss * 100)
         stick = string.format("Gyro takes %d%% in turns", loss)
         if a.stickLoss >= STICK_LOSS_BAD then
-            local new = round(a.turnRate / STICK_RATE_STEP) * STICK_RATE_STEP
+            local turn = round(a.turnRate / STICK_RATE_STEP) * STICK_RATE_STEP
+            local new = round(STICK_RATE_FIRST * turn / STICK_RATE_STEP) * STICK_RATE_STEP
+            if a.stickRate >= STICK_RATE_SLACK * new then new = turn end
             if a.turnCorr < TURN_MIN_CORR then
                 stick = "Too uneven to judge"
                 uneven = true
-            elseif a.stickRate < STICK_RATE_SLACK * new and new <= STICK_RATE_MAX then
+            elseif a.stickRate < STICK_RATE_SLACK * new and turn <= STICK_RATE_MAX then
                 match = new
                 act("Press [Match gyro to stick] below")
                 why(string.format("The gyro works against %d%% of your stick in turns.", loss))

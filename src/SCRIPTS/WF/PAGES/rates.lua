@@ -83,9 +83,10 @@ local function buildForm()
         fields[#fields + 1] = { x = colX[3], y = rowY, data = baseMode.yaw_throw }
     end
 
-    -- Always shown: without RATE it still caps how fast ANGLE turns the model and
-    -- scales the stick for the thrust vector loop.
-    do
+    -- Older firmware without the DAMPED base mode only. Otherwise the full-stick rate
+    -- just limits ANGLE and a thrust vector gimbal, and is a CLI setting; saving
+    -- writes it back as read.
+    if baseModeSupported == false then
         local rowY = incY(tableSpacing.row)
         labels[#labels + 1] = { t = narrow and "Rate" or ("Rate " .. wf.units.degreesPerSecond), x = labelX, y = rowY }
         local rateFields = { rcTuning.roll_rcRates, rcTuning.pitch_rcRates, rcTuning.yaw_rcRates }

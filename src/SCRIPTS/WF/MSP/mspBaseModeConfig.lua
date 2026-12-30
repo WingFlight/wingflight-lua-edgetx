@@ -1,6 +1,6 @@
 -- MSP2_WING_BASE_MODE_CONFIG (0x5F3E read / 0x5F3F write): the throws of
 -- the current rate profile and the per-axis damping of the current PID
--- profile. RATE is selected by the RATE switch.
+-- profile.
 --
 -- Reply: U8 payload version (4), U8 x3 throw (%) of the current rate
 -- profile, U8 x3 gyro_authority and U8 x3 iterm_stick_limit (%) of the
@@ -11,8 +11,8 @@
 -- Version 5 appends the DAMPED lock of the current PID profile after the
 -- status (15 bytes total): U8 strength (%, 0 = off), U8 leak_time (0.1 s),
 -- U8 deadband (%), U8 relax_time (10 ms). Newer firmware adds more bytes to
--- version 5: U8 rate_mode (the axes the RATE switch applies to; kept, not
--- shown), then U16 x3 DAMPED stick rate in deg/s (22 bytes total). Later bytes
+-- version 5: U8 rate_mode (from the removed RATE mode; written back as read),
+-- then U16 x3 DAMPED stick rate in deg/s (22 bytes total). Later bytes
 -- are ignored; the firmware keeps the value of anything a write leaves out.
 --
 -- Write: the same settings without the version byte and status, 9 bytes
@@ -113,7 +113,7 @@ local function getBaseModeConfig(callback, callbackParam, data, errorCallback)
             0, 0, 0,      -- iterm_stick_limit
             0,      -- status
             0, 30, 5, 20, -- DAMPED lock strength, leak (3.0 s), deadband, relax (0.2 s)
-            7,      -- rate_mode
+            0,      -- rate_mode
             0, 0, 0, 0, 0, 0, -- DAMPED stick rate roll/pitch/yaw (U16)
         },
     }

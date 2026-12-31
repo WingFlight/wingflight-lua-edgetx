@@ -1,3 +1,10 @@
+# 0.0.48
+
+Use with the 0.0.48 firmware (MSP API 22.17, unchanged).
+Remove the stick rates in deg/s from Rates: every model flies DAMPED, and the page shows Throw and Expo. The stored rates are kept.
+Rebuild the Tune Advisor for DAMPED: it advises from wobble, stops and turn rate, and Match gyro to stick saves the measured turn rate. It needs the 0.0.48 firmware. Not flight tested yet, so treat its advice with care.
+Show the DAMPED lock strength in force and the knob's channel on Base Mode, next to the saved strength.
+
 # 0.0.47
 
 Use with the 0.0.47 firmware (MSP API 22.17); older firmware is not supported. Before you update a model, read https://doc.wingflight.org/getting-started/upgrading-to-damped/.
